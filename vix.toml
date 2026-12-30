@@ -979,3 +979,365 @@ compile = { private = { assertions = true } }
 [[tests]]
 name = "app-module-init-test"
 target = "app-module-init-test"
+
+# Network registrations retain explicit CTest skip, serial and port policies.
+
+[[targets]]
+name = "session-http-get-test"
+kind = "executable"
+default-build = false
+sources = ["tests/session/session_http_get_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "session-http-get-test"
+target = "session-http-get-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18081" }
+
+[[targets]]
+name = "session-http-body-test"
+kind = "executable"
+default-build = false
+sources = ["tests/session/session_http_body_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "session-http-body-test"
+target = "session-http-body-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18082" }
+
+[[targets]]
+name = "session-error-test"
+kind = "executable"
+default-build = false
+sources = ["tests/session/session_error_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "session-error-test"
+target = "session-error-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18083" }
+
+[[targets]]
+name = "session-keep-alive-test"
+kind = "executable"
+default-build = false
+sources = ["tests/session/session_keep_alive_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "session-keep-alive-test"
+target = "session-keep-alive-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18084" }
+
+[[targets]]
+name = "session-waf-test"
+kind = "executable"
+default-build = false
+sources = ["tests/session/session_waf_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "session-waf-test"
+target = "session-waf-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18085" }
+
+[[targets]]
+name = "session-tls-transport-test"
+kind = "executable"
+default-build = false
+sources = ["tests/session/tls_transport_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "session-tls-transport-test"
+target = "session-tls-transport-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18086" }
+
+[[targets]]
+name = "session-tls-session-test"
+kind = "executable"
+default-build = false
+sources = ["tests/session/tls_session_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "session-tls-session-test"
+target = "session-tls-session-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18087" }
+
+[[targets]]
+name = "server-tls-config-test"
+kind = "executable"
+default-build = false
+sources = ["tests/server/tls_config_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "server-tls-config-test"
+target = "server-tls-config-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18090" }
+
+[[targets]]
+name = "server-http-server-constructor-test"
+kind = "executable"
+default-build = false
+sources = ["tests/server/http_server_constructor_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "server-http-server-constructor-test"
+target = "server-http-server-constructor-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18091" }
+
+[[targets]]
+name = "server-http-server-router-test"
+kind = "executable"
+default-build = false
+sources = ["tests/server/http_server_router_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "server-http-server-router-test"
+target = "server-http-server-router-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18092" }
+
+[[targets]]
+name = "server-http-server-threading-test"
+kind = "executable"
+default-build = false
+sources = ["tests/server/http_server_threading_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "server-http-server-threading-test"
+target = "server-http-server-threading-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18093" }
+
+[[targets]]
+name = "server-http-server-shutdown-test"
+kind = "executable"
+default-build = false
+sources = ["tests/server/http_server_shutdown_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "server-http-server-shutdown-test"
+target = "server-http-server-shutdown-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18094" }
+
+[[targets]]
+name = "server-http-server-run-validation-test"
+kind = "executable"
+default-build = false
+sources = ["tests/server/http_server_run_validation_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "server-http-server-run-validation-test"
+target = "server-http-server-run-validation-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "18095" }
+
+[[targets]]
+name = "app-lifecycle-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_lifecycle_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "app-lifecycle-test"
+target = "app-lifecycle-test"
+timeout-ms = 20000
+skip-exit-code = 77
+run-serial = true
+environment = { SERVER_PORT = "19100" }
+
+# Benchmark programs are explicit targets. Select the Release profile for measurements.
+# VIX_BENCH_MODE is a separate Core feature, not implied by building a benchmark.
+
+[[targets]]
+name = "runtime-task-bench"
+kind = "executable"
+default-build = false
+output-name = "core_runtime_task_bench"
+sources = ["benchmarks/runtime/runtime_task_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "runtime-queue-bench"
+kind = "executable"
+default-build = false
+output-name = "core_runtime_queue_bench"
+sources = ["benchmarks/runtime/runtime_queue_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "runtime-scheduler-bench"
+kind = "executable"
+default-build = false
+output-name = "core_runtime_scheduler_bench"
+sources = ["benchmarks/runtime/runtime_scheduler_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "runtime-worker-bench"
+kind = "executable"
+default-build = false
+output-name = "core_runtime_worker_bench"
+sources = ["benchmarks/runtime/runtime_worker_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "executor-submit-bench"
+kind = "executable"
+default-build = false
+output-name = "core_executor_submit_bench"
+sources = ["benchmarks/executor/executor_submit_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "executor-post-bench"
+kind = "executable"
+default-build = false
+output-name = "core_executor_post_bench"
+sources = ["benchmarks/executor/executor_post_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "executor-metrics-bench"
+kind = "executable"
+default-build = false
+output-name = "core_executor_metrics_bench"
+sources = ["benchmarks/executor/executor_metrics_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "router-match-bench"
+kind = "executable"
+default-build = false
+output-name = "core_router_match_bench"
+sources = ["benchmarks/router/router_match_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "router-registration-bench"
+kind = "executable"
+default-build = false
+output-name = "core_router_registration_bench"
+sources = ["benchmarks/router/router_registration_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "http-request-bench"
+kind = "executable"
+default-build = false
+output-name = "core_http_request_bench"
+sources = ["benchmarks/http/http_request_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "http-response-bench"
+kind = "executable"
+default-build = false
+output-name = "core_http_response_bench"
+sources = ["benchmarks/http/http_response_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "session-fake-transport-bench"
+kind = "executable"
+default-build = false
+output-name = "core_session_fake_transport_bench"
+sources = ["benchmarks/session/session_fake_transport_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "app-route-registration-bench"
+kind = "executable"
+default-build = false
+output-name = "core_app_route_registration_bench"
+sources = ["benchmarks/app/app_route_registration_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "app-group-registration-bench"
+kind = "executable"
+default-build = false
+output-name = "core_app_group_registration_bench"
+sources = ["benchmarks/app/app_group_registration_bench.cpp"]
+includes = { private = ["benchmarks"] }
+uses = { private = ["core"] }
+
+[[targets]]
+name = "runtime-bench"
+kind = "executable"
+default-build = false
+sources = ["tests/runtime/bench_threadpool_vs_runtime.cpp"]
+uses = { private = ["core"] }

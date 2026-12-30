@@ -195,12 +195,27 @@ https://blog.vixcpp.com/posts/vix-core/vix-core-benchmark-baseline-v263
 
 Official benchmark numbers must be generated from a Release build.
 
+The native Vix workspace exposes each benchmark as an explicit, nondefault
+target. For example, from the Vix repository root:
+
+```bash
+vix build core::runtime-task-bench --release --jobs 2
+vix build core::router-match-bench --release --jobs 2
+```
+
+Vix reports the produced artifact paths. Native benchmark targets use the
+selected build profile; use Release for measurements. The `bench` feature
+controls Core's separate `VIX_BENCH_MODE` route and is not required to build
+these benchmark programs. The build-directory examples below describe the
+transitional CMake layout.
+
 From `modules/core`:
 
 ```bash
-vix build --clean --preset release --build-target all -v -- \
+cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release \
   -DVIX_CORE_BUILD_BENCHMARKS=ON \
   -DVIX_CORE_BUILD_TESTS=ON
+cmake --build build-release --parallel 2
 ```
 
 Benchmark binaries are generated under:
