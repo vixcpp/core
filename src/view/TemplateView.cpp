@@ -26,24 +26,39 @@ namespace vix::view
       std::shared_ptr<vix::template_::Engine> engine)
       : engine_(std::move(engine))
   {
+#ifdef VIX_CORE_NO_TEMPLATE
+    throw std::runtime_error("Template support is disabled in this build");
+#else
     if (!engine_)
     {
       throw std::invalid_argument(
           "TemplateView requires a valid template engine");
     }
+#endif
   }
 
   std::string TemplateView::render(
       const std::string &name,
       const vix::template_::Context &context) const
   {
+#ifdef VIX_CORE_NO_TEMPLATE
+    (void)name;
+    (void)context;
+    throw std::runtime_error("Template support is disabled in this build");
+#else
     return engine_->render(name, context).output;
+#endif
   }
 
   vix::http::Response TemplateView::render_response(
       const std::string &name,
       const vix::template_::Context &context) const
   {
+#ifdef VIX_CORE_NO_TEMPLATE
+    (void)name;
+    (void)context;
+    throw std::runtime_error("Template support is disabled in this build");
+#else
     auto result = engine_->render(name, context);
 
     vix::http::Response res;
@@ -52,6 +67,7 @@ namespace vix::view
     res.set_body(std::move(result.output));
 
     return res;
+#endif
   }
 
   const std::shared_ptr<vix::template_::Engine> &

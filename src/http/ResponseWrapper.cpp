@@ -15,7 +15,9 @@
 
 #include <vix/json/json.hpp>
 
+#ifndef VIX_CORE_NO_TEMPLATE
 #include <vix/template/Context.hpp>
+#endif
 #include <vix/view/TemplateView.hpp>
 
 #ifndef VIX_CORE_NO_UI
@@ -101,6 +103,11 @@ namespace vix::http
     const int status_code = res.status();
     if (status_code == NO_CONTENT || status_code == NOT_MODIFIED)
       return send();
+#ifdef VIX_CORE_NO_TEMPLATE
+    (void)name;
+    (void)context;
+    throw std::runtime_error("Template support is disabled in this build");
+#else
     if (!template_view_)
       throw std::runtime_error("ResponseWrapper::render() called but templates are not configured");
 
@@ -108,6 +115,7 @@ namespace vix::http
     rendered.set_status(status_code);
     res = std::move(rendered);
     return *this;
+#endif
   }
 
 #ifndef VIX_CORE_NO_UI

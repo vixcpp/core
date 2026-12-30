@@ -16,8 +16,10 @@
 #include <vix/http/RequestHandler.hpp>
 #include <vix/router/Router.hpp>
 #include <vix/server/HTTPServer.hpp>
+#ifndef VIX_CORE_NO_TEMPLATE
 #include <vix/template/Engine.hpp>
 #include <vix/template/FileSystemLoader.hpp>
+#endif
 #include <vix/view/TemplateView.hpp>
 #include <vix/Version.hpp>
 
@@ -423,6 +425,10 @@ namespace vix
 
   App &App::templates(const std::string &directory)
   {
+#ifdef VIX_CORE_NO_TEMPLATE
+    (void)directory;
+    throw std::runtime_error("Template support is disabled in this build");
+#else
     auto loader =
         std::make_shared<vix::template_::FileSystemLoader>(directory);
 
@@ -435,6 +441,7 @@ namespace vix
     templates_directory_ = directory;
 
     return *this;
+#endif
   }
 
   bool App::has_views() const noexcept

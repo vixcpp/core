@@ -74,6 +74,10 @@ vix_core_add_test(core_umbrella_header_test
   core_umbrella_header_test.cpp
 )
 
+vix_core_add_test(core_template_policy_test
+  config/template_policy_test.cpp
+)
+
 # Check the optional public declaration independently of the Core target's
 # selected provider definitions. No database client or connection is required.
 add_executable(core_mysql_header_test config/mysql_header_test.cpp)

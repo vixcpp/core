@@ -18,11 +18,20 @@
 #define VIX_VIEW_TEMPLATE_VIEW_HPP
 
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include <vix/http/Response.hpp>
+#ifndef VIX_CORE_NO_TEMPLATE
 #include <vix/template/Context.hpp>
 #include <vix/template/Engine.hpp>
+#else
+namespace vix::template_
+{
+  class Context;
+  class Engine;
+}
+#endif
 
 namespace vix::view
 {
@@ -85,7 +94,14 @@ namespace vix::view
         const vix::template_::Context &context,
         Output &out) const
     {
+#ifdef VIX_CORE_NO_TEMPLATE
+      (void)name;
+      (void)context;
+      (void)out;
+      throw std::runtime_error("Template support is disabled in this build");
+#else
       engine_->render_stream(name, context, out);
+#endif
     }
 
     /**
