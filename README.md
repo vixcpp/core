@@ -196,11 +196,13 @@ https://blog.vixcpp.com/posts/vix-core/vix-core-benchmark-baseline-v263
 Official benchmark numbers must be generated from a Release build.
 
 The native Vix workspace exposes each benchmark as an explicit, nondefault
-target. For example, from the Vix repository root:
+target. While the repository retains both native and CMake root manifests,
+use the explicitly built development Seed or Engine API to select native
+construction. For example, replacing `vix-seed` with that binary's path:
 
 ```bash
-vix build core::runtime-task-bench --release --jobs 2
-vix build core::router-match-bench --release --jobs 2
+vix-seed . --target core::runtime-task-bench --profile release --jobs 2
+vix-seed . --target core::router-match-bench --profile release --jobs 2
 ```
 
 Vix reports the produced artifact paths. Native benchmark targets use the
