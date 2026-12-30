@@ -269,3 +269,713 @@ visibility = "private"
 name = "mysql-header-test"
 target = "mysql-header-test"
 timeout-ms = 15000
+
+[[targets]]
+name = "core-smoke-test"
+kind = "executable"
+default-build = false
+sources = ["tests/core_smoke_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "core-smoke-test"
+target = "core-smoke-test"
+
+[[targets]]
+name = "runtime-test"
+kind = "executable"
+default-build = false
+sources = ["tests/runtime/test_runtime.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "runtime-test"
+target = "runtime-test"
+
+[[targets]]
+name = "format-test"
+kind = "executable"
+default-build = false
+sources = ["tests/format_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "format-test"
+target = "format-test"
+
+[[targets]]
+name = "session-disconnect-tests"
+kind = "executable"
+default-build = false
+sources = ["tests/session_disconnect_tests.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "session-disconnect-tests"
+target = "session-disconnect-tests"
+
+[[targets]]
+name = "http-status-test"
+kind = "executable"
+default-build = false
+sources = ["tests/http/status_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "http-status-test"
+target = "http-status-test"
+
+[[targets]]
+name = "http-request-test"
+kind = "executable"
+default-build = false
+sources = ["tests/http/request_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "http-request-test"
+target = "http-request-test"
+
+[[targets]]
+name = "http-response-test"
+kind = "executable"
+default-build = false
+sources = ["tests/http/response_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "http-response-test"
+target = "http-response-test"
+
+[[targets]]
+name = "http-response-wrapper-test"
+kind = "executable"
+default-build = false
+sources = ["tests/http/response_wrapper_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+requires-features = ["template"]
+
+[[tests]]
+name = "http-response-wrapper-test"
+target = "http-response-wrapper-test"
+
+[[targets]]
+name = "http-request-handler-helpers-test"
+kind = "executable"
+default-build = false
+sources = ["tests/http/request_handler_helpers_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "http-request-handler-helpers-test"
+target = "http-request-handler-helpers-test"
+
+[[targets]]
+name = "router-route-doc-test"
+kind = "executable"
+default-build = false
+sources = ["tests/router/route_doc_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "router-route-doc-test"
+target = "router-route-doc-test"
+
+[[targets]]
+name = "router-route-options-test"
+kind = "executable"
+default-build = false
+sources = ["tests/router/route_options_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "router-route-options-test"
+target = "router-route-options-test"
+
+[[targets]]
+name = "router-route-node-test"
+kind = "executable"
+default-build = false
+sources = ["tests/router/route_node_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "router-route-node-test"
+target = "router-route-node-test"
+
+[[targets]]
+name = "router-static-helpers-test"
+kind = "executable"
+default-build = false
+sources = ["tests/router/router_static_helpers_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "router-static-helpers-test"
+target = "router-static-helpers-test"
+
+[[targets]]
+name = "router-registration-test"
+kind = "executable"
+default-build = false
+sources = ["tests/router/router_registration_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "router-registration-test"
+target = "router-registration-test"
+
+[[targets]]
+name = "router-dispatch-test"
+kind = "executable"
+default-build = false
+sources = ["tests/router/router_dispatch_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "router-dispatch-test"
+target = "router-dispatch-test"
+
+[[targets]]
+name = "session-transport-test"
+kind = "executable"
+default-build = false
+sources = ["tests/session/transport_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "session-transport-test"
+target = "session-transport-test"
+
+[[targets]]
+name = "session-plain-transport-test"
+kind = "executable"
+default-build = false
+sources = ["tests/session/plain_transport_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "session-plain-transport-test"
+target = "session-plain-transport-test"
+
+[[targets]]
+name = "session-parsed-request-head-test"
+kind = "executable"
+default-build = false
+sources = ["tests/session/parsed_request_head_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "session-parsed-request-head-test"
+target = "session-parsed-request-head-test"
+
+[[targets]]
+name = "session-constructor-test"
+kind = "executable"
+default-build = false
+sources = ["tests/session/session_constructor_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "session-constructor-test"
+target = "session-constructor-test"
+
+[[targets]]
+name = "server-ready-presentation-test"
+kind = "executable"
+default-build = false
+sources = ["tests/server/server_ready_presentation_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "server-ready-presentation-test"
+target = "server-ready-presentation-test"
+
+[[targets]]
+name = "runtime-budget-test"
+kind = "executable"
+default-build = false
+sources = ["tests/runtime/budget_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "runtime-budget-test"
+target = "runtime-budget-test"
+
+[[targets]]
+name = "runtime-task-test"
+kind = "executable"
+default-build = false
+sources = ["tests/runtime/task_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "runtime-task-test"
+target = "runtime-task-test"
+
+[[targets]]
+name = "runtime-mailbox-test"
+kind = "executable"
+default-build = false
+sources = ["tests/runtime/mailbox_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "runtime-mailbox-test"
+target = "runtime-mailbox-test"
+
+[[targets]]
+name = "runtime-run-queue-test"
+kind = "executable"
+default-build = false
+sources = ["tests/runtime/run_queue_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "runtime-run-queue-test"
+target = "runtime-run-queue-test"
+
+[[targets]]
+name = "runtime-supervisor-test"
+kind = "executable"
+default-build = false
+sources = ["tests/runtime/supervisor_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "runtime-supervisor-test"
+target = "runtime-supervisor-test"
+
+[[targets]]
+name = "runtime-worker-test"
+kind = "executable"
+default-build = false
+sources = ["tests/runtime/worker_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "runtime-worker-test"
+target = "runtime-worker-test"
+
+[[targets]]
+name = "runtime-scheduler-test"
+kind = "executable"
+default-build = false
+sources = ["tests/runtime/scheduler_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "runtime-scheduler-test"
+target = "runtime-scheduler-test"
+
+[[targets]]
+name = "runtime-config-test"
+kind = "executable"
+default-build = false
+sources = ["tests/runtime/runtime_config_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "runtime-config-test"
+target = "runtime-config-test"
+
+[[targets]]
+name = "runtime-lifecycle-test"
+kind = "executable"
+default-build = false
+sources = ["tests/runtime/runtime_lifecycle_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "runtime-lifecycle-test"
+target = "runtime-lifecycle-test"
+
+[[targets]]
+name = "executor-metrics-test"
+kind = "executable"
+default-build = false
+sources = ["tests/executor/metrics_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "executor-metrics-test"
+target = "executor-metrics-test"
+
+[[targets]]
+name = "executor-task-options-test"
+kind = "executable"
+default-build = false
+sources = ["tests/executor/task_options_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "executor-task-options-test"
+target = "executor-task-options-test"
+
+[[targets]]
+name = "executor-runtime-executor-constructor-test"
+kind = "executable"
+default-build = false
+sources = ["tests/executor/runtime_executor_constructor_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "executor-runtime-executor-constructor-test"
+target = "executor-runtime-executor-constructor-test"
+
+[[targets]]
+name = "executor-runtime-executor-lifecycle-test"
+kind = "executable"
+default-build = false
+sources = ["tests/executor/runtime_executor_lifecycle_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "executor-runtime-executor-lifecycle-test"
+target = "executor-runtime-executor-lifecycle-test"
+
+[[targets]]
+name = "executor-runtime-executor-submit-test"
+kind = "executable"
+default-build = false
+sources = ["tests/executor/runtime_executor_submit_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "executor-runtime-executor-submit-test"
+target = "executor-runtime-executor-submit-test"
+
+[[targets]]
+name = "executor-runtime-executor-post-test"
+kind = "executable"
+default-build = false
+sources = ["tests/executor/runtime_executor_post_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "executor-runtime-executor-post-test"
+target = "executor-runtime-executor-post-test"
+
+[[targets]]
+name = "executor-runtime-executor-metrics-test"
+kind = "executable"
+default-build = false
+sources = ["tests/executor/runtime_executor_metrics_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "executor-runtime-executor-metrics-test"
+target = "executor-runtime-executor-metrics-test"
+
+[[targets]]
+name = "executor-runtime-executor-shutdown-test"
+kind = "executable"
+default-build = false
+sources = ["tests/executor/runtime_executor_shutdown_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "executor-runtime-executor-shutdown-test"
+target = "executor-runtime-executor-shutdown-test"
+
+[[targets]]
+name = "config-env-test"
+kind = "executable"
+default-build = false
+sources = ["tests/config/config_env_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "config-env-test"
+target = "config-env-test"
+
+[[targets]]
+name = "config-set-get-test"
+kind = "executable"
+default-build = false
+sources = ["tests/config/config_set_get_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "config-set-get-test"
+target = "config-set-get-test"
+
+[[targets]]
+name = "config-typed-accessors-test"
+kind = "executable"
+default-build = false
+sources = ["tests/config/config_typed_accessors_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "config-typed-accessors-test"
+target = "config-typed-accessors-test"
+
+[[targets]]
+name = "config-database-test"
+kind = "executable"
+default-build = false
+sources = ["tests/config/config_database_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "config-database-test"
+target = "config-database-test"
+
+[[targets]]
+name = "config-waf-test"
+kind = "executable"
+default-build = false
+sources = ["tests/config/config_waf_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "config-waf-test"
+target = "config-waf-test"
+
+[[targets]]
+name = "config-tls-test"
+kind = "executable"
+default-build = false
+sources = ["tests/config/config_tls_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "config-tls-test"
+target = "config-tls-test"
+
+[[targets]]
+name = "config-logging-test"
+kind = "executable"
+default-build = false
+sources = ["tests/config/config_logging_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "config-logging-test"
+target = "config-logging-test"
+
+[[targets]]
+name = "config-reload-test"
+kind = "executable"
+default-build = false
+sources = ["tests/config/config_reload_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "config-reload-test"
+target = "config-reload-test"
+
+[[targets]]
+name = "config-copy-move-test"
+kind = "executable"
+default-build = false
+sources = ["tests/config/config_copy_move_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "config-copy-move-test"
+target = "config-copy-move-test"
+
+[[targets]]
+name = "app-constructor-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_constructor_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "app-constructor-test"
+target = "app-constructor-test"
+
+[[targets]]
+name = "core-logger-identity-test"
+kind = "executable"
+default-build = false
+sources = ["tests/logging/core_logger_identity_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "core-logger-identity-test"
+target = "core-logger-identity-test"
+
+[[targets]]
+name = "app-env-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_env_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "app-env-test"
+target = "app-env-test"
+
+[[targets]]
+name = "app-config-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_config_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "app-config-test"
+target = "app-config-test"
+
+[[targets]]
+name = "app-dev-mode-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_dev_mode_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "app-dev-mode-test"
+target = "app-dev-mode-test"
+
+[[targets]]
+name = "app-templates-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_templates_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+requires-features = ["template"]
+
+[[tests]]
+name = "app-templates-test"
+target = "app-templates-test"
+
+[[targets]]
+name = "app-routes-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_routes_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "app-routes-test"
+target = "app-routes-test"
+
+[[targets]]
+name = "app-group-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_group_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "app-group-test"
+target = "app-group-test"
+
+[[targets]]
+name = "app-middleware-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_middleware_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "app-middleware-test"
+target = "app-middleware-test"
+
+[[targets]]
+name = "app-protect-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_protect_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "app-protect-test"
+target = "app-protect-test"
+
+[[targets]]
+name = "app-static-dir-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_static_dir_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "app-static-dir-test"
+target = "app-static-dir-test"
+
+[[targets]]
+name = "app-static-hook-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_static_hook_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "app-static-hook-test"
+target = "app-static-hook-test"
+
+[[targets]]
+name = "app-module-init-test"
+kind = "executable"
+default-build = false
+sources = ["tests/app/app_module_init_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "app-module-init-test"
+target = "app-module-init-test"
