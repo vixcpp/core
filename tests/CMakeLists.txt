@@ -74,6 +74,21 @@ vix_core_add_test(core_umbrella_header_test
   core_umbrella_header_test.cpp
 )
 
+# Check the optional public declaration independently of the Core target's
+# selected provider definitions. No database client or connection is required.
+add_executable(core_mysql_header_test config/mysql_header_test.cpp)
+target_compile_features(core_mysql_header_test PRIVATE cxx_std_20)
+target_compile_definitions(core_mysql_header_test PRIVATE VIX_CORE_WITH_MYSQL=1)
+target_include_directories(core_mysql_header_test PRIVATE ../include)
+if (TARGET vix::json)
+  target_link_libraries(core_mysql_header_test PRIVATE vix::json)
+else()
+  target_link_libraries(core_mysql_header_test PRIVATE vix_json)
+endif()
+if (BUILD_TESTING)
+  add_test(NAME core_mysql_header_test COMMAND core_mysql_header_test)
+endif()
+
 vix_core_add_test(runtime_test
   runtime/test_runtime.cpp
 )

@@ -26,6 +26,12 @@
 
 namespace vix::config
 {
+#if VIX_CORE_WITH_MYSQL
+  namespace sql
+  {
+    class Connection;
+  }
+#endif
 
   /**
    * @brief Global configuration loader and accessor.
@@ -67,10 +73,6 @@ namespace vix::config
     }
 
 #if VIX_CORE_WITH_MYSQL
-    namespace sql
-    {
-      class Connection;
-    }
     /** @brief Get a database connection if MySQL support is enabled. */
     std::shared_ptr<sql::Connection> getDbConnection();
 #endif
