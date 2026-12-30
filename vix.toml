@@ -1,0 +1,271 @@
+format = 2
+
+[project]
+name = "vix-core"
+cxx-standard = "c++20"
+features = ["template"]
+
+[[features]]
+name = "template"
+
+[[features]]
+name = "openssl"
+
+[[features]]
+name = "ui"
+requires = ["template"]
+
+[[features]]
+name = "mysql"
+
+[[features]]
+name = "bench"
+
+[[targets]]
+name = "core"
+kind = "static"
+output-name = "vix_core"
+default-build = false
+includes = { public = ["include"] }
+compile = { private = { warnings = "strict" } }
+
+[[targets.source-groups]]
+when = { os = ["linux", "macos", "windows", "android"] }
+sources = [
+  "src/app/App.cpp",
+  "src/app/StdoutConfig.cpp",
+  "src/config/Config.cpp",
+  "src/executor/RuntimeExecutor.cpp",
+  "src/http/Request.cpp",
+  "src/http/RequestHandler.cpp",
+  "src/http/RequestState.cpp",
+  "src/http/Response.cpp",
+  "src/http/ResponseWrapper.cpp",
+  "src/router/Router.cpp",
+  "src/server/HTTPServer.cpp",
+  "src/session/Session.cpp",
+  "src/session/TlsSession.cpp",
+  "src/session/TlsTransport.cpp",
+  "src/view/TemplateView.cpp",
+]
+
+[[targets.feature-uses]]
+target = "template-policy"
+visibility = "public"
+requires-features = ["template"]
+
+[[targets.feature-uses]]
+target = "no-template-policy"
+visibility = "public"
+excludes-features = ["template"]
+
+[[targets.feature-uses]]
+target = "openssl-policy"
+visibility = "public"
+requires-features = ["openssl"]
+
+[[targets.feature-uses]]
+target = "no-openssl-policy"
+visibility = "public"
+excludes-features = ["openssl"]
+
+[[targets.feature-uses]]
+target = "ui-policy"
+visibility = "public"
+requires-features = ["ui"]
+
+[[targets.feature-uses]]
+target = "no-ui-policy"
+visibility = "public"
+excludes-features = ["ui"]
+
+[[targets.feature-uses]]
+target = "mysql-policy"
+visibility = "public"
+requires-features = ["mysql"]
+
+[[targets.feature-uses]]
+target = "no-mysql-policy"
+visibility = "public"
+excludes-features = ["mysql"]
+
+[[targets.feature-uses]]
+target = "bench-policy"
+visibility = "public"
+requires-features = ["bench"]
+
+[[targets.local-uses]]
+member = "log"
+target = "log"
+visibility = "public"
+
+[[targets.local-uses]]
+member = "async"
+target = "async"
+visibility = "public"
+
+[[targets.local-uses]]
+member = "env"
+target = "env"
+visibility = "public"
+
+[[targets.local-uses]]
+member = "io"
+target = "io"
+visibility = "public"
+
+[[targets.local-uses]]
+member = "json"
+target = "json"
+visibility = "public"
+
+# Optional database providers are explicit workspace inputs; their provider owns provenance.
+[[targets.local-uses]]
+member = "mysql"
+target = "mysql"
+visibility = "private"
+requires-features = ["mysql"]
+
+[[targets]]
+name = "template-policy"
+kind = "interface"
+default-build = false
+definitions = { interface = ["VIX_CORE_HAS_TEMPLATE=1"] }
+
+[[targets.local-uses]]
+member = "template"
+target = "template"
+visibility = "interface"
+requires-features = ["template"]
+
+[[targets]]
+name = "no-template-policy"
+kind = "interface"
+default-build = false
+definitions = { interface = ["VIX_CORE_NO_TEMPLATE=1"] }
+
+[[targets]]
+name = "openssl-policy"
+kind = "interface"
+default-build = false
+definitions = { interface = ["VIX_CORE_HAS_OPENSSL=1"] }
+
+[[targets.local-uses]]
+member = "openssl"
+target = "ssl"
+visibility = "interface"
+requires-features = ["openssl"]
+
+[[targets]]
+name = "no-openssl-policy"
+kind = "interface"
+default-build = false
+definitions = { interface = ["VIX_CORE_HAS_OPENSSL=0"] }
+
+[[targets]]
+name = "ui-policy"
+kind = "interface"
+default-build = false
+definitions = { interface = ["VIX_CORE_HAS_UI=1"] }
+
+[[targets.local-uses]]
+member = "ui"
+target = "ui"
+visibility = "interface"
+requires-features = ["ui"]
+
+[[targets]]
+name = "no-ui-policy"
+kind = "interface"
+default-build = false
+definitions = { interface = ["VIX_CORE_NO_UI=1"] }
+
+[[targets]]
+name = "mysql-policy"
+kind = "interface"
+default-build = false
+definitions = { interface = ["VIX_CORE_WITH_MYSQL=1"] }
+
+[[targets]]
+name = "no-mysql-policy"
+kind = "interface"
+default-build = false
+definitions = { interface = ["VIX_CORE_WITH_MYSQL=0"] }
+
+[[targets]]
+name = "bench-policy"
+kind = "interface"
+default-build = false
+definitions = { interface = ["VIX_BENCH_MODE=1"] }
+
+[[targets]]
+name = "umbrella-header-test"
+kind = "executable"
+default-build = false
+sources = ["tests/core_umbrella_header_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "umbrella-header-test"
+target = "umbrella-header-test"
+timeout-ms = 15000
+
+[[targets]]
+name = "request-state-test"
+kind = "executable"
+default-build = false
+sources = ["tests/http/request_state_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "request-state-test"
+target = "request-state-test"
+timeout-ms = 15000
+
+[[targets]]
+name = "config-defaults-test"
+kind = "executable"
+default-build = false
+sources = ["tests/config/config_defaults_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "config-defaults-test"
+target = "config-defaults-test"
+timeout-ms = 15000
+
+[[targets]]
+name = "template-policy-test"
+kind = "executable"
+default-build = false
+sources = ["tests/config/template_policy_test.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "template-policy-test"
+target = "template-policy-test"
+timeout-ms = 15000
+
+# This declaration test must not inherit the disabled Core provider's macro.
+[[targets]]
+name = "mysql-header-test"
+kind = "executable"
+default-build = false
+sources = ["tests/config/mysql_header_test.cpp"]
+includes = { private = ["include"] }
+definitions = { private = ["VIX_CORE_WITH_MYSQL=1"] }
+compile = { private = { assertions = true } }
+
+[[targets.local-uses]]
+member = "json"
+target = "json"
+visibility = "private"
+
+[[tests]]
+name = "mysql-header-test"
+target = "mysql-header-test"
+timeout-ms = 15000
