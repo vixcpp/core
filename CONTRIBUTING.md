@@ -155,26 +155,19 @@ git push origin feat/my-feature
 
 All new features and fixes must include tests.
 
-- Place unit tests under `tests/` or `unittests/`
-- Use GoogleTest for consistency
+- Place unit tests under `tests/` and register them in `vix.toml`.
+- Use the existing lightweight test style; keep assertions enabled in test
+  targets for both Debug and Release.
 
 Run tests with:
 
 ```bash
-cd build
-ctest --output-on-failure
+vix test core::router --backend native --fail-fast
 ```
 
-Example test:
-
-```cpp
-#include <gtest/gtest.h>
-
-TEST(LoggerTest, BasicOutput) {
-    auto& logger = Vix::utils::Logger::instance();
-    EXPECT_NO_THROW(logger.info("Hello"));
-}
-```
+Run commands from the root Vix workspace. Inspect `modules/core/vix.toml`
+for qualified target names, feature requirements and per-test execution
+policies. Test commands use Engine's native graph rather than CTest.
 
 ---
 
