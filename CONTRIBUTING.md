@@ -56,38 +56,25 @@ git submodule update --init --recursive
 ### 2. Configure and build
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build -j
+vix build core::core --backend native
+vix test core:: --backend native
 ```
 
-To enable examples:
-
-```bash
-cmake -S . -B build -DVIX_BUILD_EXAMPLES=ON
-```
+Targets and feature conditions are declared in `modules/core/vix.toml`.
+Select the exact declared target from the root workspace.
 
 ---
 
-## Running Examples
+## Checking the build
 
-To verify your setup:
+Run a declared native regression from the root workspace, for example:
 
-```bash
-cd build
-./main
+```sh
+vix test core::router --backend native --fail-fast
 ```
 
-Test the basic route:
-
-```bash
-curl http://localhost:8080/hello
-```
-
-Expected output:
-
-```json
-{ "message": "Hello, Vix!" }
-```
+Create an application target to run an HTTP service; the Core library target
+itself is not an executable and does not start a server.
 
 ---
 
@@ -121,26 +108,17 @@ private:
 
 ---
 
-## CMake Conventions
+## Native Build Conventions
 
-Each module must define its own `CMakeLists.txt`.
+Each component declares its sources, local dependencies, usage visibility,
+platform conditions and tests in `vix.toml`. Use Engine's common policies and
+preserve assertions in Release tests. Do not introduce handwritten parallel
+source lists or implicit downloads. Optional providers must be explicitly
+prepared and must retain their upstream licenses and provenance.
 
-```cmake
-add_library(vix_core STATIC
-    src/server/HTTPServer.cpp
-    src/router/Router.cpp
-)
-
-target_include_directories(vix_core PUBLIC include)
-target_link_libraries(vix_core PUBLIC Boost::asio nlohmann_json::nlohmann_json)
-add_library(Vix::core ALIAS vix_core)
-```
-
-Rules:
-
-- Use the `Vix::` namespace for all exported targets
-- Never use global `include_directories()`
-- Prefer `target_*` commands exclusively
+External CMake consumption retains `vix::core` through the prepared
+`vix_core` source package. Its compatibility metadata is generated from the
+native target graph; there is no separate internal CMake build authority.
 
 ---
 

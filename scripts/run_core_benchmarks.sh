@@ -96,47 +96,10 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-find_bench_bin_dir() {
-  local candidate
-
-  for candidate in \
-    "${CORE_ROOT}/build/benchmarks/core" \
-    "${CORE_ROOT}/build-ninja/benchmarks/core" \
-    "${CORE_ROOT}/build-release/benchmarks/core" \
-    "${CORE_ROOT}/build-debug/benchmarks/core" \
-    "${CORE_ROOT}/cmake-build-release/benchmarks/core" \
-    "${CORE_ROOT}/cmake-build-debug/benchmarks/core"
-  do
-    if [[ -x "${candidate}/core_runtime_task_bench" ]]; then
-      printf '%s\n' "${candidate}"
-      return 0
-    fi
-  done
-
-  candidate="$(
-    find "${CORE_ROOT}" \
-      -type f \
-      -name core_runtime_task_bench \
-      -path '*/benchmarks/core/*' \
-      -print \
-      -quit 2>/dev/null || true
-  )"
-
-  if [[ -n "${candidate}" ]]; then
-    dirname "${candidate}"
-    return 0
-  fi
-
-  return 1
-}
-
 if [[ -z "${BIN_DIR}" ]]; then
-  if ! BIN_DIR="$(find_bench_bin_dir)"; then
-    echo "[core/benchmarks] benchmark binaries were not found." >&2
-    echo "[core/benchmarks] build them first with:" >&2
-    echo "  vix build --build-target core_benchmarks -- -DVIX_CORE_BUILD_BENCHMARKS=ON" >&2
-    exit 1
-  fi
+  echo "[core/benchmarks] select the native Release artifact directory with --bin-dir or VIX_CORE_BENCH_BIN_DIR." >&2
+  echo "[core/benchmarks] build the declared core benchmark targets first; Vix reports their artifact paths." >&2
+  exit 1
 fi
 
 if [[ ! -d "${BIN_DIR}" ]]; then

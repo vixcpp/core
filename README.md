@@ -196,46 +196,31 @@ https://blog.vixcpp.com/posts/vix-core/vix-core-benchmark-baseline-v263
 Official benchmark numbers must be generated from a Release build.
 
 The native Vix workspace exposes each benchmark as an explicit, nondefault
-target. While the repository retains both native and CMake root manifests,
-use the explicitly built development Seed or Engine API to select native
-construction. For example, replacing `vix-seed` with that binary's path:
+target. Use its current CLI or the explicitly built development Seed. From the
+integration workspace, replacing `vix-seed` with that binary's path:
 
 ```bash
 vix-seed . --target core::runtime-task-bench --profile release --jobs 2
 vix-seed . --target core::router-match-bench --profile release --jobs 2
 ```
 
-Vix reports the produced artifact paths. Native benchmark targets use the
-selected build profile; use Release for measurements. The `bench` feature
-controls Core's separate `VIX_BENCH_MODE` route and is not required to build
-these benchmark programs. The build-directory examples below describe the
-transitional CMake layout.
-
-From `modules/core`:
-
-```bash
-cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release \
-  -DVIX_CORE_BUILD_BENCHMARKS=ON \
-  -DVIX_CORE_BUILD_TESTS=ON
-cmake --build build-release --parallel 2
-```
-
-Benchmark binaries are generated under:
-
-```text
-build-release/benchmarks/core/
-```
+Build the declared targets you intend to measure. Vix reports the actual artifact
+paths in its native context. Set `vix_benchmark_backend` to the containing backend
+directory for that Release context before using the examples below. The `bench`
+feature controls Core's separate `VIX_BENCH_MODE` route and is not required to
+build these benchmark programs. The full baseline runner requires all fourteen
+benchmark executables listed above in the same explicitly selected directory.
 
 ### Run one benchmark
 
 ```bash
-./build-release/benchmarks/core/core_router_match_bench
+"$vix_benchmark_backend/core_router_match_bench"
 ```
 
 Write JSON output:
 
 ```bash
-./build-release/benchmarks/core/core_router_match_bench \
+"$vix_benchmark_backend/core_router_match_bench" \
   benchmarks/results/dev/core_router_match_bench.json
 ```
 
@@ -243,7 +228,7 @@ Write JSON output:
 
 ```bash
 ./scripts/run_core_benchmarks.sh \
-  --bin-dir build-release/benchmarks/core \
+  --bin-dir "$vix_benchmark_backend" \
   --out-dir benchmarks/results/dev \
   --version dev \
   --runner local \
@@ -254,7 +239,7 @@ Write JSON output:
 
 ```bash
 ./scripts/run_core_benchmarks.sh \
-  --bin-dir build-release/benchmarks/core \
+  --bin-dir "$vix_benchmark_backend" \
   --out-dir benchmarks/baselines/v2.6.3 \
   --version v2.6.3 \
   --runner official \
@@ -296,7 +281,7 @@ Use custom thresholds:
 
 ## Benchmark rules
 
-Use `dev` or `dev-ninja` builds for development, debugging, and compile validation.
+Use native Debug builds for development, debugging, and compile validation.
 
 Use `release` builds for performance measurements.
 
@@ -318,63 +303,31 @@ For stable results:
 
 ## Build
 
-Contributors should use the Vix CLI to build this module.
-
-Vix wraps the C++ build workflow with project detection, presets, Ninja builds, clean logs, caching, and focused diagnostics. This helps avoid hidden C++ build issues and keeps the contributor workflow consistent.
-
-### Build the project
+The native integration workspace declares Core's sources, dependencies, features
+and tests in `vix.toml`. Use the current CLI or Seed built by its prepared source
+bootstrap. Core's explicit targets do not require internal CMake or Ninja.
 
 ```bash
-git clone https://github.com/vixcpp/vix.git
-cd vix
-vix build
+vix build core::core --backend native -d /absolute/path/to/vix
+vix build core::core --backend native -d /absolute/path/to/vix -r
 ```
 
-### Build all targets
-
-Use this before running the full test suite, install workflows, or release checks:
-
-```bash
-vix build --build-target all
-```
-
-### Clean rebuild
-
-Use this when the local CMake cache or build directory may be stale:
-
-```bash
-vix build --clean
-```
-
-### Release build
-
-```bash
-vix build --preset release
-```
+Vix reports artifact paths for the selected native profile and toolchain. Warm
+builds reuse verified objects and libraries through Engine's ordinary caches.
+External source-package CMake configuration and the `vix::core` alias are generated
+from the same native model with explicit foundation/provider boundaries.
 
 ## Tests
 
-Build all targets first, then run tests:
+The native test command builds the selected test targets and executes their
+registered policies:
 
 ```bash
-vix build --build-target all
-vix tests
+vix test core:: --backend native -d /absolute/path/to/vix --fail-fast
 ```
 
-Before opening a pull request, use:
-
-```bash
-vix fmt --check
-vix build --build-target all
-vix tests
-```
-
-To build Core with tests explicitly enabled:
-
-```bash
-vix build --build-target all -v -- \
-  -DVIX_CORE_BUILD_TESTS=ON
-```
+Benchmarks are separately selected Release targets. Their commands and the
+explicit benchmark artifact directory are described above.
 
 ## Useful links
 

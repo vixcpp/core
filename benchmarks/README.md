@@ -64,38 +64,31 @@ A dev build is useful to confirm that the benchmark sources compile, but the num
 
 ## Build benchmarks
 
-From `modules/core`:
+From the native integration workspace, use the current CLI or a development Seed:
 
 ```bash
-vix build --clean --preset release --build-target all -v -- \
-  -DVIX_CORE_BUILD_BENCHMARKS=ON \
-  -DVIX_CORE_BUILD_TESTS=ON
+vix build core::runtime-task-bench --backend native -d /absolute/path/to/vix -r
+vix build core::router-match-bench --backend native -d /absolute/path/to/vix -r
 ```
 
-Benchmark binaries are generated under:
-
-```txt
-build-release/benchmarks/core/
-```
-
-List them with:
-
-```bash
-ls -lah build-release/benchmarks/core
-```
+Each benchmark is an explicit nondefault target in `vix.toml`. Build the targets
+required by the workload, then set `vix_benchmark_backend` to the directory
+containing the reported Release artifacts. The complete baseline runner expects
+all fourteen benchmark executables from that same context. Pass this directory
+explicitly so measurements cannot select an unrelated profile or old build.
 
 ## Run one benchmark
 
 Example:
 
 ```bash
-./build-release/benchmarks/core/core_router_match_bench
+"$vix_benchmark_backend/core_router_match_bench"
 ```
 
 Write JSON output:
 
 ```bash
-./build-release/benchmarks/core/core_router_match_bench \
+"$vix_benchmark_backend/core_router_match_bench" \
   benchmarks/results/dev/core_router_match_bench.json
 ```
 
@@ -103,7 +96,7 @@ Write JSON output:
 
 ```bash
 ./scripts/run_core_benchmarks.sh \
-  --bin-dir build-release/benchmarks/core \
+  --bin-dir "$vix_benchmark_backend" \
   --out-dir benchmarks/results/dev \
   --version dev \
   --runner local \
@@ -126,7 +119,7 @@ Example for `v2.6.3`:
 
 ```bash
 ./scripts/run_core_benchmarks.sh \
-  --bin-dir build-release/benchmarks/core \
+  --bin-dir "$vix_benchmark_backend" \
   --out-dir benchmarks/baselines/v2.6.3 \
   --version v2.6.3 \
   --runner official \
@@ -158,7 +151,7 @@ Run a new benchmark set:
 
 ```bash
 ./scripts/run_core_benchmarks.sh \
-  --bin-dir build-release/benchmarks/core \
+  --bin-dir "$vix_benchmark_backend" \
   --out-dir benchmarks/results/current \
   --version current \
   --runner local \
@@ -240,7 +233,7 @@ Before changing performance-sensitive code:
 
 ```bash
 ./scripts/run_core_benchmarks.sh \
-  --bin-dir build-release/benchmarks/core \
+  --bin-dir "$vix_benchmark_backend" \
   --out-dir benchmarks/results/before \
   --version before \
   --runner local \
@@ -251,7 +244,7 @@ After the change:
 
 ```bash
 ./scripts/run_core_benchmarks.sh \
-  --bin-dir build-release/benchmarks/core \
+  --bin-dir "$vix_benchmark_backend" \
   --out-dir benchmarks/results/after \
   --version after \
   --runner local \

@@ -5,6 +5,27 @@ name = "vix-core"
 cxx-standard = "c++20"
 features = ["template"]
 
+[[tests]]
+name = "benchmark-runner-contract"
+command = ["python3", "-B", "tests/BenchmarkRunnerTest.py"]
+when = { os = ["linux", "macos"] }
+environment = { PYTHONOPTIMIZE = "0" }
+timeout-ms = 30000
+
+[[targets]]
+name = "ui-provider-consumer-test"
+kind = "executable"
+default-build = false
+requires-features = ["ui"]
+sources = ["tests/http/response_wrapper_ui_consumer.cpp"]
+uses = { private = ["core"] }
+compile = { private = { assertions = true } }
+
+[[tests]]
+name = "ui-provider-consumer-test"
+target = "ui-provider-consumer-test"
+timeout-ms = 15000
+
 [[features]]
 name = "template"
 

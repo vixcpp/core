@@ -1,1105 +1,187 @@
 name: Core Strict CI
-
-on:
+'on':
   push:
     branches:
-      - main
-      - master
-      - dev
-      - release/**
+    - main
+    - master
+    - dev
+    - release/**
     paths:
-      - ".github/workflows/core-strict-ci.yml"
-      - "CMakeLists.txt"
-      - "CMakePresets.json"
-      - "cmake/**"
-      - "include/**"
-      - "src/**"
-      - "tests/**"
-      - "benchmarks/**"
-      - "scripts/**"
-      - "README.md"
-      - "CHANGELOG.md"
-      - "vix.json"
-
+    - .github/workflows/core-strict-ci.yml
+    - CMakeLists.txt
+    - CMakePresets.json
+    - cmake/**
+    - include/**
+    - src/**
+    - tests/**
+    - benchmarks/**
+    - scripts/**
+    - README.md
+    - CHANGELOG.md
+    - vix.json
+    - vix.toml
   pull_request:
     branches:
-      - main
-      - master
-      - dev
-      - release/**
+    - main
+    - master
+    - dev
+    - release/**
     paths:
-      - ".github/workflows/core-strict-ci.yml"
-      - "CMakeLists.txt"
-      - "CMakePresets.json"
-      - "cmake/**"
-      - "include/**"
-      - "src/**"
-      - "tests/**"
-      - "benchmarks/**"
-      - "scripts/**"
-      - "README.md"
-      - "CHANGELOG.md"
-      - "vix.json"
-
-  workflow_dispatch:
-
+    - .github/workflows/core-strict-ci.yml
+    - CMakeLists.txt
+    - CMakePresets.json
+    - cmake/**
+    - include/**
+    - src/**
+    - tests/**
+    - benchmarks/**
+    - scripts/**
+    - README.md
+    - CHANGELOG.md
+    - vix.json
+    - vix.toml
+  workflow_dispatch: null
 permissions:
   contents: read
-
 env:
-  DEPS: >
-    build-essential
-    cmake
-    ninja-build
-    clang
-    llvm
-    lld
-    g++
-    cppcheck
-    clang-tidy
-    valgrind
-    pkg-config
-    git
-    curl
-    ca-certificates
-    libasio-dev
-    nlohmann-json3-dev
-    libspdlog-dev
-    libfmt-dev
-    libssl-dev
   BUILD_JOBS: 2
-  VIX_GIT_BRANCH: dev
-
 jobs:
   sanitized-tests:
-    name: Sanitized Tests (${{ matrix.compiler }}, tls=${{ matrix.openssl }}, template=${{ matrix.template_mode }}, ui=${{ matrix.ui_mode }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-
+    name: Sanitized Tests (${{ matrix.compiler }}, tls=${{ matrix.openssl }}, template=${{ matrix.template_mode }}, ui=${{
+      matrix.ui_mode }})
     strategy:
       fail-fast: false
       matrix:
         include:
-          - compiler: clang
-            openssl: "ON"
-            template_mode: "AUTO"
-            ui_mode: "AUTO"
-          - compiler: clang
-            openssl: "OFF"
-            template_mode: "AUTO"
-            ui_mode: "AUTO"
-          - compiler: clang
-            openssl: "ON"
-            template_mode: "OFF"
-            ui_mode: "OFF"
-          - compiler: clang
-            openssl: "OFF"
-            template_mode: "OFF"
-            ui_mode: "OFF"
-          - compiler: gcc
-            openssl: "ON"
-            template_mode: "AUTO"
-            ui_mode: "AUTO"
-          - compiler: gcc
-            openssl: "OFF"
-            template_mode: "AUTO"
-            ui_mode: "AUTO"
-          - compiler: gcc
-            openssl: "ON"
-            template_mode: "OFF"
-            ui_mode: "OFF"
-          - compiler: gcc
-            openssl: "OFF"
-            template_mode: "OFF"
-            ui_mode: "OFF"
-
-    env:
-      ASAN_OPTIONS: detect_leaks=1:halt_on_error=1:strict_string_checks=1:check_initialization_order=1
-      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
-
-    steps:
-      - name: Checkout core repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install dependencies
-        run: |
-          set -euxo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends $DEPS
-          test -f /usr/include/asio.hpp
-
-      - name: Fetch sibling dependencies
-        shell: bash
-        run: |
-          set -euxo pipefail
-
-          rm -rf ../error ../path ../env ../utils ../async ../io ../json ../template ../ui
-
-          clone_vix_dep() {
-            local repo="$1"
-            local dest="$2"
-            shift 2
-
-            local url="https://github.com/vixcpp/${repo}.git"
-
-            if git ls-remote --exit-code --heads "$url" "${VIX_GIT_BRANCH}" >/dev/null 2>&1; then
-              git clone --depth 1 --branch "${VIX_GIT_BRANCH}" "$@" "$url" "$dest"
-            else
-              git clone --depth 1 --branch main "$@" "$url" "$dest"
-            fi
-          }
-
-          clone_vix_dep error ../error
-          clone_vix_dep path ../path
-          clone_vix_dep env ../env
-          clone_vix_dep utils ../utils
-          clone_vix_dep async ../async --recurse-submodules
-          clone_vix_dep io ../io
-          clone_vix_dep json ../json
-          clone_vix_dep template ../template
-          clone_vix_dep ui ../ui
-
-          git -C ../async submodule update --init --recursive --depth 1 || true
-
-      - name: Prepare Asio for async
-        run: |
-          set -euxo pipefail
-          mkdir -p ../async/third_party/asio/include
-          rm -rf ../async/third_party/asio/include
-          mkdir -p ../async/third_party/asio/include
-          cp -r /usr/include/asio* ../async/third_party/asio/include/ || true
-          test -f ../async/third_party/asio/include/asio.hpp
-
-      - name: Verify required dependencies
-        run: |
-          set -euxo pipefail
-          test -f ../error/CMakeLists.txt
-          test -f ../path/CMakeLists.txt
-          test -f ../env/CMakeLists.txt
-          test -f ../utils/CMakeLists.txt
-          test -f ../async/CMakeLists.txt
-          test -f ../io/CMakeLists.txt
-          test -f ../json/CMakeLists.txt
-          test -f ../json/include/vix/json/Simple.hpp
-          test -f ../template/CMakeLists.txt
-          test -d ../template/include
-          test -f ../ui/CMakeLists.txt
-          test -d ../ui/include
-
-      - name: Export dependency include paths
-        run: |
-          set -euxo pipefail
-
-          EXTRA_PATHS="$GITHUB_WORKSPACE/../error/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../path/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../env/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../utils/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../async/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../io/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../json/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../template/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../ui/include"
-
-          echo "CPATH=$EXTRA_PATHS${CPATH:+:$CPATH}" >> "$GITHUB_ENV"
-          echo "CPLUS_INCLUDE_PATH=$EXTRA_PATHS${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}" >> "$GITHUB_ENV"
-
-      - name: Select compiler
-        run: |
-          set -euxo pipefail
-
-          if [ "${{ matrix.compiler }}" = "clang" ]; then
-            echo "CC=clang" >> "$GITHUB_ENV"
-            echo "CXX=clang++" >> "$GITHUB_ENV"
-          else
-            echo "CC=gcc" >> "$GITHUB_ENV"
-            echo "CXX=g++" >> "$GITHUB_ENV"
-          fi
-
-      - name: Configure sanitized build
-        run: |
-          set -euxo pipefail
-
-          cmake -S . -B build-sanitize -G Ninja \
-            -DCMAKE_BUILD_TYPE=Debug \
-            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-            -DVIX_CORE_BUILD_TESTS=ON \
-            -DVIX_CORE_BUILD_BENCHMARKS=OFF \
-            -DVIX_ENABLE_SANITIZERS=ON \
-            -DVIX_CORE_WITH_OPENSSL=${{ matrix.openssl }} \
-            -DVIX_CORE_WITH_TEMPLATE=${{ matrix.template_mode }} \
-            -DVIX_CORE_WITH_UI=${{ matrix.ui_mode }} \
-            -DVIX_CORE_FETCH_UI=ON \
-            -DVIX_CORE_WITH_MYSQL=OFF \
-            -DVIX_BENCH_MODE=OFF \
-            -DUI_BUILD_TESTS=OFF \
-            -DUI_BUILD_EXAMPLES=OFF \
-            -DUI_BUILD_BENCHMARKS=OFF \
-            -DUI_INSTALL=ON
-
-      - name: Build sanitized targets
-        run: |
-          set -euxo pipefail
-          cmake --build build-sanitize -j"${BUILD_JOBS}"
-
-      - name: Run sanitized tests
-        run: |
-          set -euxo pipefail
-          ctest --test-dir build-sanitize --output-on-failure --timeout 120
-
+        - compiler: clang
+          openssl: 'ON'
+          template_mode: AUTO
+          ui_mode: AUTO
+        - compiler: clang
+          openssl: 'OFF'
+          template_mode: AUTO
+          ui_mode: AUTO
+        - compiler: clang
+          openssl: 'ON'
+          template_mode: 'OFF'
+          ui_mode: 'OFF'
+        - compiler: clang
+          openssl: 'OFF'
+          template_mode: 'OFF'
+          ui_mode: 'OFF'
+        - compiler: gcc
+          openssl: 'ON'
+          template_mode: AUTO
+          ui_mode: AUTO
+        - compiler: gcc
+          openssl: 'OFF'
+          template_mode: AUTO
+          ui_mode: AUTO
+        - compiler: gcc
+          openssl: 'ON'
+          template_mode: 'OFF'
+          ui_mode: 'OFF'
+        - compiler: gcc
+          openssl: 'OFF'
+          template_mode: 'OFF'
+          ui_mode: 'OFF'
+    uses: vixcpp/vix/.github/workflows/native-module-qualification.yml@next
+    with:
+      member: core
+      identity: sanitized-tests
+      mode: sanitized
+      runner: ubuntu-24.04
+      matrix-json: ${{ toJSON(matrix) }}
+      policies-json: '[{"mysql_mode":"OFF","bench_mode":"OFF","benchmarks":false}]'
+      timeout-minutes: 35
+      optional-ui: true
+      environment-json: '{"ASAN_OPTIONS":"detect_leaks=1:halt_on_error=1:strict_string_checks=1:check_initialization_order=1","UBSAN_OPTIONS":"print_stacktrace=1:halt_on_error=1"}'
   runtime-smoke:
     name: Runtime Smoke and Shutdown Checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-
-    steps:
-      - name: Checkout core repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install dependencies
-        run: |
-          set -euxo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends $DEPS
-          test -f /usr/include/asio.hpp
-
-      - name: Fetch sibling dependencies
-        shell: bash
-        run: |
-          set -euxo pipefail
-
-          rm -rf ../error ../path ../env ../utils ../async ../io ../json ../template ../ui
-
-          clone_vix_dep() {
-            local repo="$1"
-            local dest="$2"
-            shift 2
-
-            local url="https://github.com/vixcpp/${repo}.git"
-
-            if git ls-remote --exit-code --heads "$url" "${VIX_GIT_BRANCH}" >/dev/null 2>&1; then
-              git clone --depth 1 --branch "${VIX_GIT_BRANCH}" "$@" "$url" "$dest"
-            else
-              git clone --depth 1 --branch main "$@" "$url" "$dest"
-            fi
-          }
-
-          clone_vix_dep error ../error
-          clone_vix_dep path ../path
-          clone_vix_dep env ../env
-          clone_vix_dep utils ../utils
-          clone_vix_dep async ../async --recurse-submodules
-          clone_vix_dep io ../io
-          clone_vix_dep json ../json
-          clone_vix_dep template ../template
-          clone_vix_dep ui ../ui
-
-          git -C ../async submodule update --init --recursive --depth 1 || true
-
-      - name: Prepare Asio for async
-        run: |
-          set -euxo pipefail
-          mkdir -p ../async/third_party/asio/include
-          rm -rf ../async/third_party/asio/include
-          mkdir -p ../async/third_party/asio/include
-          cp -r /usr/include/asio* ../async/third_party/asio/include/ || true
-          test -f ../async/third_party/asio/include/asio.hpp
-
-      - name: Verify required dependencies
-        run: |
-          set -euxo pipefail
-          test -f ../error/CMakeLists.txt
-          test -f ../path/CMakeLists.txt
-          test -f ../env/CMakeLists.txt
-          test -f ../utils/CMakeLists.txt
-          test -f ../async/CMakeLists.txt
-          test -f ../io/CMakeLists.txt
-          test -f ../json/CMakeLists.txt
-          test -f ../json/include/vix/json/Simple.hpp
-          test -f ../template/CMakeLists.txt
-          test -d ../template/include
-          test -f ../ui/CMakeLists.txt
-          test -d ../ui/include
-
-      - name: Export dependency include paths
-        run: |
-          set -euxo pipefail
-
-          EXTRA_PATHS="$GITHUB_WORKSPACE/../error/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../path/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../env/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../utils/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../async/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../io/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../json/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../template/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../ui/include"
-
-          echo "CPATH=$EXTRA_PATHS${CPATH:+:$CPATH}" >> "$GITHUB_ENV"
-          echo "CPLUS_INCLUDE_PATH=$EXTRA_PATHS${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}" >> "$GITHUB_ENV"
-
-      - name: Configure runtime build
-        run: |
-          set -euxo pipefail
-
-          cmake -S . -B build-runtime -G Ninja \
-            -DCMAKE_BUILD_TYPE=Debug \
-            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-            -DVIX_CORE_BUILD_TESTS=ON \
-            -DVIX_CORE_BUILD_BENCHMARKS=OFF \
-            -DVIX_ENABLE_SANITIZERS=OFF \
-            -DVIX_CORE_WITH_OPENSSL=OFF \
-            -DVIX_CORE_WITH_TEMPLATE=OFF \
-            -DVIX_CORE_WITH_UI=OFF \
-            -DVIX_CORE_FETCH_UI=ON \
-            -DVIX_CORE_WITH_MYSQL=OFF \
-            -DVIX_BENCH_MODE=OFF \
-            -DUI_BUILD_TESTS=OFF \
-            -DUI_BUILD_EXAMPLES=OFF \
-            -DUI_BUILD_BENCHMARKS=OFF \
-            -DUI_INSTALL=OFF
-
-      - name: Build runtime artifacts
-        run: |
-          set -euxo pipefail
-          cmake --build build-runtime -j"${BUILD_JOBS}"
-
-      - name: Run runtime tests
-        run: |
-          set -euxo pipefail
-          ctest --test-dir build-runtime --output-on-failure --timeout 120
-
-      - name: Smoke test non-server executables
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          FAIL=0
-
-          mapfile -t CANDIDATES < <(
-            {
-              find build-runtime/tests \
-                -maxdepth 1 \
-                -type f \
-                -executable \
-                2>/dev/null
-
-              find build-runtime/async/tests \
-                -maxdepth 1 \
-                -type f \
-                -executable \
-                2>/dev/null
-
-              find build-runtime/template/tests \
-                -maxdepth 1 \
-                -type f \
-                -executable \
-                2>/dev/null
-            } | sort -u
-          )
-
-          if [ "${#CANDIDATES[@]}" -eq 0 ]; then
-            echo "::error::No executable test candidates found."
-            exit 1
-          fi
-
-          for exe in "${CANDIDATES[@]}"; do
-            base="$(basename "$exe")"
-
-            case "$base" in
-              *server*|*http*|*ws*|*listener*|*session*|*lifecycle*)
-                echo "Skipping server-like executable: $exe"
-                continue
-                ;;
-              runtime_bench|*_bench)
-                echo "Skipping benchmark executable: $exe"
-                continue
-                ;;
-            esac
-
-            echo "==> Smoke run: $exe"
-
-            set +e
-            timeout 5s "$exe" >/tmp/core_smoke.log 2>&1
-            STATUS=$?
-            set -e
-
-            cat /tmp/core_smoke.log || true
-
-            if [ "$STATUS" -ne 0 ] && [ "$STATUS" -ne 124 ]; then
-              echo "::error::Smoke test failed for $exe with status $STATUS"
-              FAIL=1
-            fi
-          done
-
-          exit "$FAIL"
-
+    uses: vixcpp/vix/.github/workflows/native-module-qualification.yml@next
+    with:
+      member: core
+      identity: runtime-smoke
+      mode: build
+      runner: ubuntu-24.04
+      matrix-json: '{}'
+      policies-json: '[{"build_type":"Debug","examples":true,"mysql_mode":"OFF","bench_mode":"OFF","benchmarks":false,"openssl":"OFF","template_mode":"OFF","ui_mode":"OFF","smoke_examples":true}]'
+      timeout-minutes: 25
   static-analysis:
     name: Static Analysis
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-
-    steps:
-      - name: Checkout core repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install dependencies
-        run: |
-          set -euxo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends $DEPS
-          test -f /usr/include/asio.hpp
-
-      - name: Fetch sibling dependencies
-        shell: bash
-        run: |
-          set -euxo pipefail
-
-          rm -rf ../error ../path ../env ../utils ../async ../io ../json ../template ../ui
-
-          clone_vix_dep() {
-            local repo="$1"
-            local dest="$2"
-            shift 2
-
-            local url="https://github.com/vixcpp/${repo}.git"
-
-            if git ls-remote --exit-code --heads "$url" "${VIX_GIT_BRANCH}" >/dev/null 2>&1; then
-              git clone --depth 1 --branch "${VIX_GIT_BRANCH}" "$@" "$url" "$dest"
-            else
-              git clone --depth 1 --branch main "$@" "$url" "$dest"
-            fi
-          }
-
-          clone_vix_dep error ../error
-          clone_vix_dep path ../path
-          clone_vix_dep env ../env
-          clone_vix_dep utils ../utils
-          clone_vix_dep async ../async --recurse-submodules
-          clone_vix_dep io ../io
-          clone_vix_dep json ../json
-          clone_vix_dep template ../template
-          clone_vix_dep ui ../ui
-
-          git -C ../async submodule update --init --recursive --depth 1 || true
-
-      - name: Prepare Asio for async
-        run: |
-          set -euxo pipefail
-          mkdir -p ../async/third_party/asio/include
-          rm -rf ../async/third_party/asio/include
-          mkdir -p ../async/third_party/asio/include
-          cp -r /usr/include/asio* ../async/third_party/asio/include/ || true
-          test -f ../async/third_party/asio/include/asio.hpp
-
-      - name: Verify required dependencies
-        run: |
-          set -euxo pipefail
-          test -f ../error/CMakeLists.txt
-          test -f ../path/CMakeLists.txt
-          test -f ../env/CMakeLists.txt
-          test -f ../utils/CMakeLists.txt
-          test -f ../async/CMakeLists.txt
-          test -f ../io/CMakeLists.txt
-          test -f ../json/CMakeLists.txt
-          test -f ../json/include/vix/json/Simple.hpp
-          test -f ../template/CMakeLists.txt
-          test -d ../template/include
-          test -f ../ui/CMakeLists.txt
-          test -d ../ui/include
-
-      - name: Export dependency include paths
-        run: |
-          set -euxo pipefail
-
-          EXTRA_PATHS="$GITHUB_WORKSPACE/../error/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../path/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../env/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../utils/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../async/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../io/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../json/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../template/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../ui/include"
-
-          echo "CPATH=$EXTRA_PATHS${CPATH:+:$CPATH}" >> "$GITHUB_ENV"
-          echo "CPLUS_INCLUDE_PATH=$EXTRA_PATHS${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}" >> "$GITHUB_ENV"
-
-      - name: Configure analysis build
-        run: |
-          set -euxo pipefail
-
-          cmake -S . -B build-analyze -G Ninja \
-            -DCMAKE_BUILD_TYPE=Debug \
-            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-            -DVIX_CORE_BUILD_TESTS=ON \
-            -DVIX_CORE_BUILD_BENCHMARKS=OFF \
-            -DVIX_ENABLE_SANITIZERS=OFF \
-            -DVIX_CORE_WITH_OPENSSL=ON \
-            -DVIX_CORE_WITH_TEMPLATE=AUTO \
-            -DVIX_CORE_WITH_UI=ON \
-            -DVIX_CORE_FETCH_UI=ON \
-            -DVIX_CORE_WITH_MYSQL=OFF \
-            -DVIX_BENCH_MODE=OFF \
-            -DUI_BUILD_TESTS=OFF \
-            -DUI_BUILD_EXAMPLES=OFF \
-            -DUI_BUILD_BENCHMARKS=OFF \
-            -DUI_INSTALL=ON
-
-      - name: Build analysis target
-        run: |
-          set -euxo pipefail
-          cmake --build build-analyze -j"${BUILD_JOBS}"
-
-      - name: Run clang-tidy
-        run: |
-          set -euo pipefail
-
-          mapfile -d '' FILES < <(find src -name '*.cpp' -print0)
-
-          if [ ${#FILES[@]} -eq 0 ]; then
-            echo "::error::No source files found for clang-tidy."
-            exit 1
-          fi
-
-          clang-tidy -p build-analyze "${FILES[@]}"
-
-      - name: Run cppcheck on library code
-        run: |
-          set -euxo pipefail
-
-          cppcheck \
-            --enable=warning,performance,portability \
-            --std=c++20 \
-            --inconclusive \
-            --error-exitcode=2 \
-            --suppress=missingIncludeSystem \
-            --inline-suppr \
-            include/ src/
-
-      - name: Run cppcheck style report
-        run: |
-          set -euxo pipefail
-
-          cppcheck \
-            --enable=style \
-            --std=c++20 \
-            --suppress=missingIncludeSystem \
-            --inline-suppr \
-            include/ src/ tests/ || true
-
-      - name: Run cppcheck on tests
-        run: |
-          set -euxo pipefail
-
-          cppcheck \
-            --enable=warning,portability \
-            --std=c++20 \
-            --inconclusive \
-            --error-exitcode=2 \
-            --suppress=missingIncludeSystem \
-            --inline-suppr \
-            tests/
-
-      - name: Run cppcheck performance report on tests
-        run: |
-          set -euxo pipefail
-
-          cppcheck \
-            --enable=performance \
-            --std=c++20 \
-            --inconclusive \
-            --suppress=missingIncludeSystem \
-            --inline-suppr \
-            tests/ || true
-
+    uses: vixcpp/vix/.github/workflows/native-module-qualification.yml@next
+    with:
+      member: core
+      identity: static-analysis
+      mode: analysis
+      runner: ubuntu-24.04
+      matrix-json: '{}'
+      policies-json: '[{"build_type":"Debug","examples":true,"mysql_mode":"OFF","bench_mode":"OFF","benchmarks":false,"openssl":"ON","template_mode":"AUTO","ui_mode":"ON"}]'
+      timeout-minutes: 45
+      optional-ui: true
   valgrind:
     name: Valgrind Memory Checks
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-
-    steps:
-      - name: Checkout core repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install dependencies
-        run: |
-          set -euxo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends $DEPS
-          test -f /usr/include/asio.hpp
-
-      - name: Fetch sibling dependencies
-        shell: bash
-        run: |
-          set -euxo pipefail
-
-          rm -rf ../error ../path ../env ../utils ../async ../io ../json ../template ../ui
-
-          clone_vix_dep() {
-            local repo="$1"
-            local dest="$2"
-            shift 2
-
-            local url="https://github.com/vixcpp/${repo}.git"
-
-            if git ls-remote --exit-code --heads "$url" "${VIX_GIT_BRANCH}" >/dev/null 2>&1; then
-              git clone --depth 1 --branch "${VIX_GIT_BRANCH}" "$@" "$url" "$dest"
-            else
-              git clone --depth 1 --branch main "$@" "$url" "$dest"
-            fi
-          }
-
-          clone_vix_dep error ../error
-          clone_vix_dep path ../path
-          clone_vix_dep env ../env
-          clone_vix_dep utils ../utils
-          clone_vix_dep async ../async --recurse-submodules
-          clone_vix_dep io ../io
-          clone_vix_dep json ../json
-          clone_vix_dep template ../template
-          clone_vix_dep ui ../ui
-
-          git -C ../async submodule update --init --recursive --depth 1 || true
-
-      - name: Prepare Asio for async
-        run: |
-          set -euxo pipefail
-          mkdir -p ../async/third_party/asio/include
-          rm -rf ../async/third_party/asio/include
-          mkdir -p ../async/third_party/asio/include
-          cp -r /usr/include/asio* ../async/third_party/asio/include/ || true
-          test -f ../async/third_party/asio/include/asio.hpp
-
-      - name: Verify required dependencies
-        run: |
-          set -euxo pipefail
-          test -f ../error/CMakeLists.txt
-          test -f ../path/CMakeLists.txt
-          test -f ../env/CMakeLists.txt
-          test -f ../utils/CMakeLists.txt
-          test -f ../async/CMakeLists.txt
-          test -f ../io/CMakeLists.txt
-          test -f ../json/CMakeLists.txt
-          test -f ../json/include/vix/json/Simple.hpp
-          test -f ../template/CMakeLists.txt
-          test -d ../template/include
-          test -f ../ui/CMakeLists.txt
-          test -d ../ui/include
-
-      - name: Export dependency include paths
-        run: |
-          set -euxo pipefail
-
-          EXTRA_PATHS="$GITHUB_WORKSPACE/../error/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../path/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../env/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../utils/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../async/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../io/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../json/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../template/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../ui/include"
-
-          echo "CPATH=$EXTRA_PATHS${CPATH:+:$CPATH}" >> "$GITHUB_ENV"
-          echo "CPLUS_INCLUDE_PATH=$EXTRA_PATHS${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}" >> "$GITHUB_ENV"
-
-      - name: Configure valgrind build
-        run: |
-          set -euxo pipefail
-
-          cmake -S . -B build-valgrind -G Ninja \
-            -DCMAKE_BUILD_TYPE=Debug \
-            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-            -DVIX_CORE_BUILD_TESTS=ON \
-            -DVIX_CORE_BUILD_BENCHMARKS=OFF \
-            -DVIX_ENABLE_SANITIZERS=OFF \
-            -DVIX_CORE_WITH_OPENSSL=OFF \
-            -DVIX_CORE_WITH_TEMPLATE=OFF \
-            -DVIX_CORE_WITH_UI=OFF \
-            -DVIX_CORE_FETCH_UI=ON \
-            -DVIX_CORE_WITH_MYSQL=OFF \
-            -DVIX_BENCH_MODE=OFF \
-            -DUI_BUILD_TESTS=OFF \
-            -DUI_BUILD_EXAMPLES=OFF \
-            -DUI_BUILD_BENCHMARKS=OFF \
-            -DUI_INSTALL=OFF
-
-      - name: Build valgrind targets
-        run: |
-          set -euxo pipefail
-          cmake --build build-valgrind -j"${BUILD_JOBS}"
-
-      - name: List tests before valgrind
-        run: |
-          set -euxo pipefail
-          ctest --test-dir build-valgrind -N
-
-      - name: Run valgrind on test executables
-        shell: bash
-        run: |
-          set -euo pipefail
-
-          FAIL=0
-
-          mapfile -t TEST_BINS < <(
-            find build-valgrind/tests -type f -executable 2>/dev/null \
-              | grep -Ev '(/runtime_bench$|_bench$)' \
-              | sort
-          )
-
-          if [ ${#TEST_BINS[@]} -eq 0 ]; then
-            echo "::error::No test executables found for valgrind."
-            exit 1
-          fi
-
-          for exe in "${TEST_BINS[@]}"; do
-            echo "==> Valgrind: $exe"
-
-            LIMIT="90s"
-
-            case "$(basename "$exe")" in
-              runtime_worker_test)
-                LIMIT="300s"
-                ;;
-              app_lifecycle_test)
-                LIMIT="240s"
-                ;;
-            esac
-
-            set +e
-            timeout "$LIMIT" valgrind \
-              --leak-check=full \
-              --show-leak-kinds=all \
-              --track-origins=yes \
-              --errors-for-leak-kinds=definite,indirect,possible \
-              --error-exitcode=99 \
-              "$exe"
-            STATUS=$?
-            set -e
-
-            if [ $STATUS -ne 0 ]; then
-              echo "::error::Valgrind failed for $exe with status $STATUS"
-              FAIL=1
-            fi
-          done
-
-          exit "$FAIL"
-
+    uses: vixcpp/vix/.github/workflows/native-module-qualification.yml@next
+    with:
+      member: core
+      identity: valgrind
+      mode: valgrind
+      runner: ubuntu-24.04
+      matrix-json: '{}'
+      policies-json: '[{"build_type":"Debug","examples":true,"mysql_mode":"OFF","bench_mode":"OFF","benchmarks":false,"openssl":"OFF","template_mode":"OFF","ui_mode":"OFF"}]'
+      timeout-minutes: 90
   release-and-bench:
     name: Release and Benchmark Coverage
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-
-    steps:
-      - name: Checkout core repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install dependencies
-        run: |
-          set -euxo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends $DEPS
-          test -f /usr/include/asio.hpp
-
-      - name: Fetch sibling dependencies
-        shell: bash
-        run: |
-          set -euxo pipefail
-
-          rm -rf ../error ../path ../env ../utils ../async ../io ../json ../template ../ui
-
-          clone_vix_dep() {
-            local repo="$1"
-            local dest="$2"
-            shift 2
-
-            local url="https://github.com/vixcpp/${repo}.git"
-
-            if git ls-remote --exit-code --heads "$url" "${VIX_GIT_BRANCH}" >/dev/null 2>&1; then
-              git clone --depth 1 --branch "${VIX_GIT_BRANCH}" "$@" "$url" "$dest"
-            else
-              git clone --depth 1 --branch main "$@" "$url" "$dest"
-            fi
-          }
-
-          clone_vix_dep error ../error
-          clone_vix_dep path ../path
-          clone_vix_dep env ../env
-          clone_vix_dep utils ../utils
-          clone_vix_dep async ../async --recurse-submodules
-          clone_vix_dep io ../io
-          clone_vix_dep json ../json
-          clone_vix_dep template ../template
-          clone_vix_dep ui ../ui
-
-          git -C ../async submodule update --init --recursive --depth 1 || true
-
-      - name: Prepare Asio for async
-        run: |
-          set -euxo pipefail
-          mkdir -p ../async/third_party/asio/include
-          rm -rf ../async/third_party/asio/include
-          mkdir -p ../async/third_party/asio/include
-          cp -r /usr/include/asio* ../async/third_party/asio/include/ || true
-          test -f ../async/third_party/asio/include/asio.hpp
-
-      - name: Verify required dependencies
-        run: |
-          set -euxo pipefail
-          test -f ../error/CMakeLists.txt
-          test -f ../path/CMakeLists.txt
-          test -f ../env/CMakeLists.txt
-          test -f ../utils/CMakeLists.txt
-          test -f ../async/CMakeLists.txt
-          test -f ../io/CMakeLists.txt
-          test -f ../json/CMakeLists.txt
-          test -f ../json/include/vix/json/Simple.hpp
-          test -f ../template/CMakeLists.txt
-          test -d ../template/include
-          test -f ../ui/CMakeLists.txt
-          test -d ../ui/include
-
-      - name: Export dependency include paths
-        run: |
-          set -euxo pipefail
-
-          EXTRA_PATHS="$GITHUB_WORKSPACE/../error/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../path/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../env/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../utils/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../async/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../io/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../json/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../template/include"
-          EXTRA_PATHS="$EXTRA_PATHS:$GITHUB_WORKSPACE/../ui/include"
-
-          echo "CPATH=$EXTRA_PATHS${CPATH:+:$CPATH}" >> "$GITHUB_ENV"
-          echo "CPLUS_INCLUDE_PATH=$EXTRA_PATHS${CPLUS_INCLUDE_PATH:+:$CPLUS_INCLUDE_PATH}" >> "$GITHUB_ENV"
-
-      - name: Configure release tests
-        run: |
-          set -euxo pipefail
-
-          cmake -S . -B build-release-tests -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-            -DVIX_CORE_BUILD_TESTS=ON \
-            -DVIX_CORE_BUILD_BENCHMARKS=OFF \
-            -DVIX_ENABLE_SANITIZERS=OFF \
-            -DVIX_CORE_WITH_OPENSSL=ON \
-            -DVIX_CORE_WITH_TEMPLATE=AUTO \
-            -DVIX_CORE_WITH_UI=AUTO \
-            -DVIX_CORE_FETCH_UI=ON \
-            -DVIX_CORE_WITH_MYSQL=OFF \
-            -DVIX_BENCH_MODE=OFF \
-            -DUI_BUILD_TESTS=OFF \
-            -DUI_BUILD_EXAMPLES=OFF \
-            -DUI_BUILD_BENCHMARKS=OFF \
-            -DUI_INSTALL=ON
-
-      - name: Build release tests
-        run: |
-          set -euxo pipefail
-          cmake --build build-release-tests -j"${BUILD_JOBS}"
-
-      - name: Run release tests
-        run: |
-          set -euxo pipefail
-          ctest --test-dir build-release-tests --output-on-failure --timeout 120
-
-      - name: Configure benchmark build
-        run: |
-          set -euxo pipefail
-
-          cmake -S . -B build-bench -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-            -DVIX_CORE_BUILD_TESTS=ON \
-            -DVIX_CORE_BUILD_BENCHMARKS=ON \
-            -DVIX_ENABLE_SANITIZERS=OFF \
-            -DVIX_CORE_WITH_OPENSSL=OFF \
-            -DVIX_CORE_WITH_TEMPLATE=OFF \
-            -DVIX_CORE_WITH_UI=OFF \
-            -DVIX_CORE_FETCH_UI=ON \
-            -DVIX_CORE_WITH_MYSQL=OFF \
-            -DVIX_BENCH_MODE=ON \
-            -DUI_BUILD_TESTS=OFF \
-            -DUI_BUILD_EXAMPLES=OFF \
-            -DUI_BUILD_BENCHMARKS=OFF \
-            -DUI_INSTALL=OFF
-
-      - name: Build benchmarks
-        run: |
-          set -euxo pipefail
-          cmake --build build-bench -j"${BUILD_JOBS}"
-
-      - name: Verify benchmark executables
-        run: |
-          set -euxo pipefail
-
-          find build-bench -type f -executable | sort
-
-          COUNT="$(find build-bench -type f -executable | grep -c 'bench' || true)"
-
-          if [ "$COUNT" -eq 0 ]; then
-            echo "::error::No benchmark executable found."
-            exit 1
-          fi
-
+    uses: vixcpp/vix/.github/workflows/native-module-qualification.yml@next
+    with:
+      member: core
+      identity: release-and-bench
+      mode: release
+      runner: ubuntu-24.04
+      matrix-json: '{}'
+      policies-json: '[{"mysql_mode":"OFF","bench_mode":"OFF","benchmarks":false,"openssl":"ON","template_mode":"AUTO","ui_mode":"AUTO","build_type":"Release","tests":true},{"build_type":"Release","tests":true,"benchmarks":true,"openssl":"OFF","template_mode":"OFF","ui_mode":"OFF","mysql_mode":"OFF","bench_mode":"ON","mode":"release"}]'
+      timeout-minutes: 30
+      optional-ui: true
   package-export:
     name: Package Export Check
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-
-    steps:
-      - name: Checkout core repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install dependencies
-        run: |
-          set -euxo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends $DEPS
-          test -f /usr/include/asio.hpp
-
-      - name: Fetch sibling dependencies
-        shell: bash
-        run: |
-          set -euxo pipefail
-
-          rm -rf ../error ../path ../env ../utils ../async ../io ../json ../template ../ui
-
-          clone_vix_dep() {
-            local repo="$1"
-            local dest="$2"
-            shift 2
-
-            local url="https://github.com/vixcpp/${repo}.git"
-
-            if git ls-remote --exit-code --heads "$url" "${VIX_GIT_BRANCH}" >/dev/null 2>&1; then
-              git clone --depth 1 --branch "${VIX_GIT_BRANCH}" "$@" "$url" "$dest"
-            else
-              git clone --depth 1 --branch main "$@" "$url" "$dest"
-            fi
-          }
-
-          clone_vix_dep error ../error
-          clone_vix_dep path ../path
-          clone_vix_dep env ../env
-          clone_vix_dep utils ../utils
-          clone_vix_dep async ../async --recurse-submodules
-          clone_vix_dep io ../io
-          clone_vix_dep json ../json
-          clone_vix_dep template ../template
-          clone_vix_dep ui ../ui
-
-          git -C ../async submodule update --init --recursive --depth 1 || true
-
-      - name: Prepare Asio for async
-        run: |
-          set -euxo pipefail
-          mkdir -p ../async/third_party/asio/include
-          rm -rf ../async/third_party/asio/include
-          mkdir -p ../async/third_party/asio/include
-          cp -r /usr/include/asio* ../async/third_party/asio/include/ || true
-          test -f ../async/third_party/asio/include/asio.hpp
-
-      - name: Verify required dependencies
-        run: |
-          set -euxo pipefail
-          test -f ../error/CMakeLists.txt
-          test -f ../path/CMakeLists.txt
-          test -f ../env/CMakeLists.txt
-          test -f ../utils/CMakeLists.txt
-          test -f ../async/CMakeLists.txt
-          test -f ../io/CMakeLists.txt
-          test -f ../json/CMakeLists.txt
-          test -f ../json/include/vix/json/Simple.hpp
-          test -f ../template/CMakeLists.txt
-          test -d ../template/include
-          test -f ../ui/CMakeLists.txt
-          test -d ../ui/include
-
-      - name: Configure installable build
-        run: |
-          set -euxo pipefail
-
-          cmake -S . -B build-install -G Ninja \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-            -DVIX_CORE_BUILD_TESTS=OFF \
-            -DVIX_CORE_BUILD_BENCHMARKS=OFF \
-            -DVIX_CORE_INSTALL_WITH_LOCAL_DEPENDENCIES=ON \
-            -DVIX_ENABLE_SANITIZERS=OFF \
-            -DVIX_CORE_WITH_OPENSSL=ON \
-            -DVIX_CORE_WITH_TEMPLATE=AUTO \
-            -DVIX_CORE_WITH_UI=AUTO \
-            -DVIX_CORE_FETCH_UI=ON \
-            -DVIX_CORE_WITH_MYSQL=OFF \
-            -DVIX_BENCH_MODE=OFF \
-            -DUI_BUILD_TESTS=OFF \
-            -DUI_BUILD_EXAMPLES=OFF \
-            -DUI_BUILD_BENCHMARKS=OFF \
-            -DUI_INSTALL=ON \
-            -DCMAKE_INSTALL_PREFIX="${PWD}/.ci-install"
-
-      - name: Build installable package
-        run: |
-          set -euxo pipefail
-          cmake --build build-install -j"${BUILD_JOBS}"
-
-      - name: Install package
-        run: |
-          set -euxo pipefail
-          cmake --install build-install
-
-      - name: Verify install tree
-        run: |
-          set -euxo pipefail
-
-          find .ci-install -maxdepth 8 -type f | sort
-
-          test -d .ci-install/include/vix
-          test -f .ci-install/lib/cmake/vix_core/vix_coreConfig.cmake
-          test -f .ci-install/lib/cmake/vix_core/vix_coreConfigVersion.cmake
-          test -f .ci-install/lib/cmake/vix_core/vix_coreTargets.cmake
-
-          test -f .ci-install/lib/cmake/ui/uiConfig.cmake
-          test -f .ci-install/lib/cmake/ui/uiConfigVersion.cmake
-          test -f .ci-install/lib/cmake/ui/uiTargets.cmake
-
+    uses: vixcpp/vix/.github/workflows/native-module-qualification.yml@next
+    with:
+      member: core
+      identity: package-export
+      mode: package
+      runner: ubuntu-24.04
+      matrix-json: '{}'
+      policies-json: '[{"build_type":"Release","tests":false,"examples":false,"mysql_mode":"OFF","bench_mode":"OFF","benchmarks":false,"openssl":"ON","template_mode":"AUTO","ui_mode":"AUTO"}]'
+      timeout-minutes: 25
+      optional-ui: true
   summary:
     name: Core Strict CI Summary
     needs:
-      - sanitized-tests
-      - runtime-smoke
-      - static-analysis
-      - valgrind
-      - release-and-bench
-      - package-export
+    - sanitized-tests
+    - runtime-smoke
+    - static-analysis
+    - valgrind
+    - release-and-bench
+    - package-export
     runs-on: ubuntu-latest
-
     steps:
-      - name: Print summary
-        run: |
-          echo "Core strict CI completed successfully."
-          echo "- Sanitized builds and tests"
-          echo "- Runtime smoke and shutdown checks"
-          echo "- Static analysis"
-          echo "- Valgrind memory checks"
-          echo "- Release tests"
-          echo "- Benchmark build coverage"
-          echo "- Package export check"
-          echo "- Optional UI backend integration"
+    - name: Print summary
+      run: 'echo "Core strict CI completed successfully."
+
+        echo "- Sanitized builds and tests"
+
+        echo "- Runtime smoke and shutdown checks"
+
+        echo "- Static analysis"
+
+        echo "- Valgrind memory checks"
+
+        echo "- Release tests"
+
+        echo "- Benchmark build coverage"
+
+        echo "- Package export check"
+
+        echo "- Optional UI backend integration"
+
+        '
