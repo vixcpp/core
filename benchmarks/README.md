@@ -8,7 +8,6 @@ The benchmarks are used to track performance across releases and to catch regres
 
 ```txt
 benchmarks/
-├── CMakeLists.txt
 ├── README.md
 ├── common/
 │   ├── Benchmark.hpp
@@ -56,8 +55,8 @@ Benchmarks must be built in release mode.
 Do not use a dev/debug build for official numbers.
 
 ```txt
-dev / dev-ninja  = compile, debug, validate
-release          = measure performance and create official baselines
+debug   = compile and validate
+release = measure performance and create official baselines
 ```
 
 A dev build is useful to confirm that the benchmark sources compile, but the numbers are not stable enough to be used as release data.

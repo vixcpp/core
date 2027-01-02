@@ -157,6 +157,13 @@ App
 
 Core connects the public application API with the runtime, async I/O, HTTP server, routing layer, request parser, response system, middleware pipeline, and server lifecycle.
 
+Core is an application and SDK component, rather than a prerequisite of Vix
+Engine, Seed or Diagnostics. Its native build, feature policies and tests are
+declared in `vix.toml`. From the containing Vix workspace, build with
+`vix build core::core --backend native` and select regressions with
+`vix test core:: --backend native`. External CMake consumers retain the
+generated `vix::core` compatibility target.
+
 ## Performance benchmarks
 
 Core includes an official benchmark suite used to track performance across releases and detect regressions before changes are merged or released.
